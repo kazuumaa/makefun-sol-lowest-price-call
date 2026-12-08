@@ -34,6 +34,15 @@ function main(): void {
   if (PREDICTION.includes("\n") || PREDICTION.trim().length === 0) {
     throw new Error("prediction must be a single non-blank line");
   }
+  // The judge's first criterion is one specific price: the call itself
+  // must open with a single $-price (two decimals) ahead of the " — "
+  // separator; the reason after it may name a level it breaks, but the
+  // call commits to exactly that one number, not a range or a hedge.
+  const head = PREDICTION.split(" — ")[0];
+  const headPrices = head.match(/\$\d+\.\d{2}/g) ?? [];
+  if (!PREDICTION.startsWith("$") || headPrices.length !== 1) {
+    throw new Error(`prediction must open with exactly one price, found ${headPrices.length}`);
+  }
 
   mkdirSync(dirname(outFile), { recursive: true });
   // No trailing newline: the file holds exactly the line.
